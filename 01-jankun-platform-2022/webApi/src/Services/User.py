@@ -1,0 +1,20 @@
+from Utils.DB import DB
+from Models.User import User as UserModel
+
+class User:
+
+    def __init__(self):
+        self.mandatory_fields = ["name", "email"]
+        self.optional_fields = ["uuid"]
+        self.db = DB()
+
+    def create_user(self, user):
+        try:
+            user = UserModel(**user)
+        except Exception as e:
+            print(e)
+            raise Exception("Invalid user object, 400")
+        req = user.create_request()
+        if not self.db.post(req):
+            raise Exception("User already exists, 400")
+        return "User created", 200

@@ -1,0 +1,38 @@
+version: "3"
+
+services:
+
+  api:
+    restart: always
+    image: python:latest
+    build: ./api
+    container_name: API
+    ports:
+      - "5000:5000"
+    networks:
+      Network:
+        ipv4_address: 172.42.0.2
+    env_file:
+      - .api.env
+    depends_on:
+      - db
+
+  db:
+    restart: always
+    image: mariadb:latest
+    build: ./db
+    container_name: DB
+    ports:
+      - "3306:3306"
+    networks:
+      Network:
+        ipv4_address: 172.42.0.3
+    env_file:
+      - .db.env
+
+networks:
+  Network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.42.0.1/16
