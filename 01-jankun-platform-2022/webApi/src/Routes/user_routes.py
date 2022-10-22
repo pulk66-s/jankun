@@ -7,11 +7,13 @@ userService = User()
 
 BP = Blueprint("users", __name__, template_folder="templates")
 
-@BP.route("/", methods=["POST"])
+@BP.route("/", methods=["POST", "GET"])
 @json_response
 def create_user():
     if request.method == "POST":
         return userService.create_user(request.json)
+    elif request.method == "GET":
+        return userService.get_user()
 
 @BP.route("/<uuid>", methods=["GET", "DELETE", "PUT"])
 @json_response

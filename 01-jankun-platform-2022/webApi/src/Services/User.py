@@ -25,6 +25,8 @@ class User:
             req = UserModel(uuid=uuid).get_request()
         elif data is not None:
             req = UserModel(**data).get_request()
+        else:
+            req = UserModel().get_request(without_filter=True)
         if req is None:
             raise Exception("Invalid request, 400")
         user = self.db.get(req)

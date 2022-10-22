@@ -5,5 +5,6 @@ use Jankun;
 create table User(
     uuid UUID primary key not null default UUID(),
     name text unique not null,
-    email text unique not null
+    email text unique not null,
+    archived boolean not null default false
 );

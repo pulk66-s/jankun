@@ -14,6 +14,8 @@ class AModel(ABC):
         for i in range(len(values)):
             if isinstance(values[i], str):
                 values[i] = f"'{values[i]}'"
+            else:
+                values[i] = str(values[i])
         return keys, values
 
     def create_request(self) -> str:
@@ -22,15 +24,22 @@ class AModel(ABC):
         req += "(" + ", ".join(keys) + ") VALUES (" + ", ".join(values) + ")"
         return req
 
-    def get_request(self) -> str:
-        req = f"SELECT * FROM {self.database} WHERE "
+    def get_request(self, without_filter=False) -> str:
+        req = f"SELECT * FROM {self.database}"
+        if without_filter:
+            return req
+        req += " WHERE "
         keys, values = self.__get_infos()
         req += " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
         return req
 
-    def delete_request(self) -> str:
-        req = f"DELETE FROM {self.database} WHERE "
+    def delete_request(self, force=False) -> str:
         keys, values = self.__get_infos()
+        req = None
+        if force:
+            req = f"DELETE FROM {self.database} WHERE "
+        else:
+            req = f"UPDATE {self.database} SET archived = 1 WHERE "
         req += " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
         return req
 
