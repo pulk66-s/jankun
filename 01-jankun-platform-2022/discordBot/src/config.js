@@ -24,6 +24,24 @@ const commands = [
                 required: true
             }
         ]
+    },
+    {
+        name: "build",
+        description: "build a project and test it",
+        options: [
+            {
+                name: "project",
+                description: "The project you want to build",
+                type: 3,
+                required: true
+            },
+            {
+                name: "file",
+                description: "The .zip that contains the project",
+                type: 11,
+                required: true
+            }
+        ]
     }
 ];
 
@@ -37,7 +55,6 @@ const initCmdDoc = async () => {
 
         console.log('Successfully reloaded application (/) commands.');
     } catch (error) {
-        console.error(error);
     }
 }
 

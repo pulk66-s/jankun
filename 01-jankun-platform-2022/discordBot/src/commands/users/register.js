@@ -9,7 +9,6 @@ const registerCommand = async (args) => {
         await userApi.registerUser(name, email)
         return "User registered successfully";
     } catch (error) {
-        console.error(error);
         return "User registration failed";
     }
 }

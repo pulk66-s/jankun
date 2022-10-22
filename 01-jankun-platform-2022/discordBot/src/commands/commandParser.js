@@ -1,12 +1,23 @@
 const { registerCommand } = require("./users/register.js");
+const { buildLaunchCommand } = require("./build/launch.js");
+
+const pingCommand = async (args) => {
+    return "Pong!";
+}
 
 const parseCommand = async (interaction) => {
     const commandName = interaction.commandName;
 
-    if (commandName === "ping") {
-        interaction.reply("Pong!");
-    } else if (commandName === "register") {
-        interaction.reply(await registerCommand(interaction.options._hoistedOptions));
+    const funcs = {
+        "ping": pingCommand,
+        "register": registerCommand,
+        "build": buildLaunchCommand,
+    }
+    try {
+        interaction.reply(await funcs[commandName](interaction.options.data));
+    } catch (error) {
+        console.error(error);
+        interaction.reply("Command failed");
     }
 }
 
