@@ -43,3 +43,13 @@ class User:
         if not self.db.post(req):
             raise Exception("User not found, 400")
         return "User deleted", 200
+
+    def update_user(self, data, uuid=None):
+        req = None
+        if uuid is not None:
+            req = UserModel(uuid=uuid).update_request(UserModel(**data))
+        if req is None:
+            raise Exception("Invalid request, 400")
+        if not self.db.post(req):
+            raise Exception("User already exists, 400")
+        return "User updated", 200

@@ -33,3 +33,11 @@ class AModel(ABC):
         keys, values = self.__get_infos()
         req += " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
         return req
+
+    def update_request(self, newData) -> str:
+        req = f"UPDATE {self.database} SET "
+        keys, values = self.__get_infos()
+        newDataKeys, newDataValues = newData.__get_infos()
+        req += ", ".join([f"{newDataKeys[i]} = {newDataValues[i]}" for i in range(len(newDataKeys))])
+        req += " WHERE " + " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
+        return req

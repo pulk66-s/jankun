@@ -13,10 +13,12 @@ def create_user():
     if request.method == "POST":
         return userService.create_user(request.json)
 
-@BP.route("/<uuid>", methods=["GET", "DELETE"])
+@BP.route("/<uuid>", methods=["GET", "DELETE", "PUT"])
 @json_response
 def user_uuid_route(uuid):
     if request.method == "GET":
-        return userService.get_user(uuid)
+        return userService.get_user(uuid=uuid)
     elif request.method == "DELETE":
-        return userService.delete_user(uuid)
+        return userService.delete_user(uuid=uuid)
+    elif request.method == "PUT":
+        return userService.update_user(request.json, uuid=uuid)
