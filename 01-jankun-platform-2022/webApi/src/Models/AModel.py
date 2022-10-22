@@ -7,13 +7,23 @@ class AModel(ABC):
     
     database: str = ""
 
-    def create_request(self) -> str:
+    def __get_infos(self):
         obj = self.__dict__
-        req = f"INSERT INTO {self.database} "
-        keys = [i for i in obj.keys() if obj[i] is not None]
-        values = [i for i in obj.values() if i is not None]
+        keys = [i for i in obj.keys() if obj[i] is not None and obj[i] is not ""]
+        values = [i for i in obj.values() if i is not None and i is not ""]
         for i in range(len(values)):
             if isinstance(values[i], str):
                 values[i] = f"'{values[i]}'"
+        return keys, values
+
+    def create_request(self) -> str:
+        req = f"INSERT INTO {self.database} "
+        keys, values = self.__get_infos()
         req += "(" + ", ".join(keys) + ") VALUES (" + ", ".join(values) + ")"
+        return req
+
+    def get_request(self) -> str:
+        req = f"SELECT * FROM {self.database} WHERE "
+        keys, values = self.__get_infos()
+        req += " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
         return req

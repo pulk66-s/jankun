@@ -18,3 +18,11 @@ class User:
         if not self.db.post(req):
             raise Exception("User already exists, 400")
         return "User created", 200
+
+    def get_user(self, uuid):
+        req = UserModel(uuid=uuid).get_request()
+        print(req)
+        user = self.db.get(req)
+        if not user:
+            raise Exception("User not found, 400")
+        return user, 200
