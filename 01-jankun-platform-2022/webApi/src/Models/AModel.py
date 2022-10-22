@@ -27,3 +27,9 @@ class AModel(ABC):
         keys, values = self.__get_infos()
         req += " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
         return req
+
+    def delete_request(self) -> str:
+        req = f"DELETE FROM {self.database} WHERE "
+        keys, values = self.__get_infos()
+        req += " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
+        return req

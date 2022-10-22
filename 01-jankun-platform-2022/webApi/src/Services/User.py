@@ -20,12 +20,26 @@ class User:
         return "User created", 200
 
     def get_user(self, uuid=None, data=None):
-        user = None
+        req = None
         if uuid is not None:
             req = UserModel(uuid=uuid).get_request()
         elif data is not None:
             req = UserModel(**data).get_request()
+        if req is None:
+            raise Exception("Invalid request, 400")
         user = self.db.get(req)
         if not user:
             raise Exception("User not found, 400")
         return user, 200
+
+    def delete_user(self, uuid=None, data=None):
+        req = None
+        if uuid is not None:
+            req = UserModel(uuid=uuid).delete_request()
+        elif data is not None:
+            req = UserModel(**data).delete_request()
+        if req is None:
+            raise Exception("Invalid request, 400")
+        if not self.db.post(req):
+            raise Exception("User not found, 400")
+        return "User deleted", 200
