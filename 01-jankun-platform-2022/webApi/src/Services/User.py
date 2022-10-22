@@ -19,9 +19,12 @@ class User:
             raise Exception("User already exists, 400")
         return "User created", 200
 
-    def get_user(self, uuid):
-        req = UserModel(uuid=uuid).get_request()
-        print(req)
+    def get_user(self, uuid=None, data=None):
+        user = None
+        if uuid is not None:
+            req = UserModel(uuid=uuid).get_request()
+        elif data is not None:
+            req = UserModel(**data).get_request()
         user = self.db.get(req)
         if not user:
             raise Exception("User not found, 400")
