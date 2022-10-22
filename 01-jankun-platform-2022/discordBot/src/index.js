@@ -12,7 +12,7 @@ initCmdDoc();
 client.on("interactionCreate", async interaction => {
     if (!interaction.isChatInputCommand()) return;
 
-    parseCommand(interaction);
+    await parseCommand(interaction);
 });
 
 client.login(TOKEN);

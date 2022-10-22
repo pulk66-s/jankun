@@ -7,6 +7,24 @@ const commands = [
         name: 'ping',
         description: 'Replies with Pong!',
     },
+    {
+        name: "register",
+        description: "Register a user to the database, so you can use the bot",
+        options: [
+            {
+                name: "username",
+                description: "The username you want to use",
+                type: 3,
+                required: true
+            },
+            {
+                name: "email",
+                description: "The email you want to use",
+                type: 3,
+                required: true
+            }
+        ]
+    }
 ];
 
 const initCmdDoc = async () => {
