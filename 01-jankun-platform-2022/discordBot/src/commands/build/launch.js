@@ -5,10 +5,12 @@ const buildLaunchCommand = async (args) => {
     const file = args[1].attachment;
     const fileLink = file.attachment;
     const buildApi = new BuildApi();
-    const res = await buildApi.launchBuild(buildName, fileLink);
-
-    console.log(res);
-    return "Not implemented yet";
+    try {
+        await buildApi.launchBuild(buildName, fileLink);
+    } catch (error) {
+        return "Build failed to launch";
+    }
+    return "Build launched successfully, you will receive an email when it is done";
 }
 
 module.exports = { buildLaunchCommand };
