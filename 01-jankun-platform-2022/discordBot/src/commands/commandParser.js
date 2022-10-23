@@ -1,7 +1,7 @@
 const { registerCommand } = require("./users/register.js");
 const { buildLaunchCommand } = require("./build/launch.js");
 
-const pingCommand = async (args) => {
+const pingCommand = async (args, from) => {
     return "Pong!";
 }
 
@@ -14,7 +14,7 @@ const parseCommand = async (interaction) => {
         "build": buildLaunchCommand,
     }
     try {
-        interaction.reply(await funcs[commandName](interaction.options.data));
+        interaction.reply(await funcs[commandName](interaction.options.data, interaction.user));
     } catch (error) {
         console.error(error);
         interaction.reply("Command failed");

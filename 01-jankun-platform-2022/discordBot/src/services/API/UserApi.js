@@ -6,10 +6,11 @@ class UserApi extends BaseApi {
         super("http://localhost:5000/api/users");
     }
 
-    async registerUser(name, email) {
+    async registerUser(name, email, fromId) {
         const response = await this.post("/", {
             name: name,
-            email: email
+            email: email,
+            discord_id: fromId
         });
         return response;
     }

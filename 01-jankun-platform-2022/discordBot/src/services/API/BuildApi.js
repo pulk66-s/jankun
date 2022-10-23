@@ -6,10 +6,11 @@ class BuildApi extends BaseApi {
         super("http://localhost:5000/api/builds");
     }
 
-    async launchBuild(buildName, fileLink) {
+    async launchBuild(buildName, fileLink, userId) {
         const response = await this.post("/", {
             projectName: buildName,
-            projectFolderLink: fileLink
+            projectFolderLink: fileLink,
+            discord_id: userId
         });
         return response;
     }
