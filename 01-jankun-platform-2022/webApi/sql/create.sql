@@ -6,5 +6,6 @@ create table User(
     uuid UUID primary key not null default UUID(),
     name text unique not null,
     email text unique not null,
+    discord_id text unique,
     archived boolean not null default false
 );

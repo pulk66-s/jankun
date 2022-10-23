@@ -5,3 +5,4 @@ from dataclasses import dataclass
 class Build(AModel):
     projectName: str
     projectFolderLink: str
+    discord_id: str = None

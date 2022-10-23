@@ -8,3 +8,4 @@ class User(AModel):
     email: str = ""
     archived: bool = False
     database: str = field(init=False, default="User")
+    discord_id: str = None

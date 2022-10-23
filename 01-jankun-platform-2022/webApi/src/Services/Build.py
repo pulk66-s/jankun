@@ -1,5 +1,6 @@
 from Utils.DB import DB
 from Models.Build import Build as BuildModel
+from Models.User import User as UserModel
 import requests
 import time
 import os
@@ -31,6 +32,17 @@ class Build:
         except Exception as e:
             pass
 
+    def __check_user_exist(self, build):
+        user = None
+        if build.discord_id:
+            user = UserModel(discord_id=build.discord_id)
+        if not user:
+            raise Exception("Invalid request, 400")
+        req = user.get_request()
+        res = self.db.get(req)
+        if not res:
+            raise Exception("User not registered, 400")
+
     def launch_build(self, data):
         build = None
         try:
@@ -38,6 +50,7 @@ class Build:
         except Exception as e:
             print(e)
             raise Exception("Invalid build object, 400")
+        self.__check_user_exist(build)
         timestamp = str(int(time.time()))
         project_folder = self.res_project_path + timestamp + build.projectName + ".zip"
         res = requests.get(build.projectFolderLink)
