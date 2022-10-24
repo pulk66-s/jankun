@@ -1,4 +1,5 @@
 from Utils.DB import DB
+from Utils.Mail import Mail
 from Models.Build import Build as BuildModel
 from Models.User import User as UserModel
 import requests
@@ -42,6 +43,7 @@ class Build:
         res = self.db.get(req)
         if not res:
             raise Exception("User not registered, 400")
+        return UserModel(**res[0])
 
     def launch_build(self, data):
         build = None
@@ -50,7 +52,7 @@ class Build:
         except Exception as e:
             print(e)
             raise Exception("Invalid build object, 400")
-        self.__check_user_exist(build)
+        user = self.__check_user_exist(build)
         timestamp = str(int(time.time()))
         project_folder = self.res_project_path + timestamp + build.projectName + ".zip"
         res = requests.get(build.projectFolderLink)
@@ -60,4 +62,8 @@ class Build:
             self.__destroy_file(project_folder)
             raise Exception("Error while sending build request, 500")
         self.__destroy_file(project_folder)
+        Mail().send_build_result(
+            email_to=user.email,
+            build_result="Build success"
+        )
         return "Build launched", 200
