@@ -3,11 +3,19 @@
     <keepDependencies>false</keepDependencies>
     <properties>
         <hudson.model.ParametersDefinitionProperty>
-        <parameterDefinitions>
-        <hudson.model.FileParameterDefinition>
-        <name>project.zip</name>
-        <description>file that contains all project sources</description>
-        </hudson.model.FileParameterDefinition>
+            <parameterDefinitions>
+                <hudson.model.FileParameterDefinition>
+                    <name>project.zip</name>
+                    <description>file that contains all project sources</description>
+                </hudson.model.FileParameterDefinition>
+                <hudson.model.FileParameterDefinition>
+                    <name>tests.zip</name>
+                    <description>all tests for this project</description>
+                </hudson.model.FileParameterDefinition>
+                <hudson.model.StringParameterDefinition>
+                    <name>binaryName</name>
+                    <description>name of the binary</description>
+                </hudson.model.StringParameterDefinition>
             </parameterDefinitions>
         </hudson.model.ParametersDefinitionProperty>
     </properties>
@@ -21,13 +29,33 @@
         <hudson.tasks.Shell>
         <command>
             #!/bin/bash
-            unzip project.zip
-            gcc main.c
-            ./a.out
+            mkdir projectSrc
+            cd projectSrc
+            unzip ../project.zip
+            make
+            cp $binaryName ../
+            cd -
+
+            mkdir testsSrc
+            cd testsSrc
+            unzip ../tests.zip
+            make
+            cp tests ../
+            cd -
+
+            ./$binaryName
+            ./tests
         </command>
         <configuredLocalRules/>
         </hudson.tasks.Shell>
     </builders>
     <publishers/>
-    <buildWrappers/>
+    <buildWrappers>
+        <hudson.plugins.ws__cleanup.PreBuildCleanup plugin="ws-cleanup@0.43">
+            <deleteDirs>false</deleteDirs>
+            <cleanupParameter/>
+            <externalDelete/>
+            <disableDeferredWipeout>false</disableDeferredWipeout>
+        </hudson.plugins.ws__cleanup.PreBuildCleanup>
+    </buildWrappers>
 </project>
