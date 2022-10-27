@@ -7,6 +7,7 @@ const createJob = async (command) => {
 
     try {
         await jobApi.createJob(name, template);
+        return "Job created successfully";
     } catch (err) {
         return "Job creation failed, error: " + err.response.data;
     }
