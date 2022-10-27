@@ -1,5 +1,6 @@
 const { registerCommand } = require("./users/register.js");
 const { buildLaunchCommand } = require("./build/launch.js");
+const { jobLaunchCommand } = require("./jobs/launch.js");
 
 const pingCommand = async (args, from) => {
     return "Pong!";
@@ -12,6 +13,7 @@ const parseCommand = async (interaction) => {
         "ping": pingCommand,
         "register": registerCommand,
         "build": buildLaunchCommand,
+        "job": jobLaunchCommand
     }
     try {
         interaction.reply(await funcs[commandName](interaction.options.data, interaction.user));

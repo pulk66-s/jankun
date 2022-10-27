@@ -42,6 +42,31 @@ const commands = [
                 required: true
             }
         ]
+    },
+    {
+        name: "job",
+        description: "All the commands related to jobs",
+        options: [
+            {
+                name: "create",
+                description: "Create a job",
+                type: 1,
+                options: [
+                    {
+                        name: "name",
+                        description: "The name of the job",
+                        type: 3,
+                        required: true
+                    },
+                    {
+                        name: "template",
+                        description: "The template you want to use",
+                        type: 3,
+                        required: true
+                    }
+                ]
+            }
+        ]
     }
 ];
 
