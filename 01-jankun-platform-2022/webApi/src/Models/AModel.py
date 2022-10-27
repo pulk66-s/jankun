@@ -50,3 +50,10 @@ class AModel(ABC):
         req += ", ".join([f"{newDataKeys[i]} = {newDataValues[i]}" for i in range(len(newDataKeys))])
         req += " WHERE " + " AND ".join([f"{keys[i]} = {values[i]}" for i in range(len(keys))])
         return req
+
+    def is_completed(self) -> bool:
+        obj = self.__dict__
+        for i in obj.values():
+            if i == None:
+                return False
+        return True
