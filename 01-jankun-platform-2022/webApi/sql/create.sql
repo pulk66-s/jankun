@@ -16,3 +16,13 @@ create table Job(
     template text not null,
     archived boolean not null default false
 );
+
+create table Test(
+    uuid UUID primary key not null default UUID(),
+    name text unique not null,
+    str_input text not null,
+    str_output text not null,
+    job_uuid UUID not null,
+    archived boolean not null default false,
+    foreign key (job_uuid) references Job(uuid)
+);
