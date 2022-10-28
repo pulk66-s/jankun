@@ -21,3 +21,8 @@ def test_uuid_route(uuid):
         return test_service.get(uuid)
     elif request.method == "DELETE":
         return test_service.delete(uuid)
+
+@BP.route("/valid/<uuid>", methods=["GET"])
+@json_response
+def test_valid_uuid_route(uuid):
+    return test_service.turn_valid(uuid)

@@ -10,3 +10,4 @@ class Test(AModel):
     str_output: str = None
     job_uuid: str = None
     archived: bool = False
+    valid: bool = False

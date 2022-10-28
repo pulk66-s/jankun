@@ -45,10 +45,22 @@ class Test:
             raise Exception("Failed to delete test, 400")
         return "Test deleted", 200
 
-    def get(self, uuid=None):
+    def get(self, uuid=None, valid=True, test=None):
         req = None
-        if uuid is not None:
-            req = TestModel(uuid=uuid).get_request()
+        if test is not None:
+            req = test.get_request()
+        elif uuid is not None:
+            req = TestModel(uuid=uuid, valid=valid).get_request()
         else:
-            req = TestModel().get_request()
+            req = TestModel(valid=valid).get_request()
         return self.db.get(req)
+
+    def turn_valid(self, uuid):
+        test = TestModel(uuid=uuid, valid=False)
+        if self.get(test=test) == []:
+            raise Exception("Test not found, 400")
+        new_test = TestModel(uuid=test.uuid, valid=True)
+        req = test.update_request(new_test)
+        if not self.db.post(req):
+            raise Exception("Failed to update test, 400")
+        return "Test validated", 200
