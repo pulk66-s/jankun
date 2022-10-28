@@ -66,6 +66,18 @@ const commands = [
                         type: 3,
                         required: true,
                     },
+                    {
+                        name: "binary_name",
+                        description: "The name of the binary",
+                        type: 3,
+                        required: true,
+                    },
+                    {
+                        name: "bin",
+                        description: "The bin you want to use",
+                        type: 11,
+                        required: false
+                    }
                 ],
             },
         ],
