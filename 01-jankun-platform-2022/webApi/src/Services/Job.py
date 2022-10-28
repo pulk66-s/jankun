@@ -48,6 +48,3 @@ class Job:
             self.delete(name=job.name)
             raise Exception("Job already existing, 400")
         return "Job created", 201
-
-    def create_template(self, data):
-        pass
