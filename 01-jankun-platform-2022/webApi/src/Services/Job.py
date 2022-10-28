@@ -43,8 +43,10 @@ class Job:
     def create(self, job):
         job = JobModel(**job)
         req = None
-        if not job.is_completed():
-            raise Exception("Job is not completed, 400")
+        keys, _ = job.get_infos()
+        for i in ["name", "template", "binary_name"]:
+            if not i in keys:
+                raise Exception("Job is not completed, 400")
         templateName = self.template_path + job.template + ".xml"
         try:
             with open(templateName, "r") as f:
@@ -60,5 +62,6 @@ class Job:
         if not self.jenkins.create_job(job.name, templateName):
             self.delete(name=job.name)
             raise Exception("Job already existing, 400")
-        self.__download_bin(job)
+        if job.binary_link is not None:
+            self.__download_bin(job)
         return "Job created", 201

@@ -14,7 +14,7 @@ create table Job(
     uuid UUID primary key not null default UUID(),
     name text unique not null,
     binary_name text not null,
-    binary_link text not null,
+    binary_link text default null,
     template text not null,
     archived boolean not null default false
 );

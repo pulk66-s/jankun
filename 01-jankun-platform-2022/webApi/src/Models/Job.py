@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from Models.AModel import AModel
+from typing import List
 
 @dataclass(kw_only=True)
 class Job(AModel):
