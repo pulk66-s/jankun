@@ -5,15 +5,14 @@ const createJob = async (command) => {
     const name = command.options[0].value;
     const template = command.options[1].value;
     const binaryName = command.options[2].value;
-    const binAttachment = command.options[3].attachment;
-    const binLink = binAttachment.attachment;
-
     try {
+        const binAttachment = command.options[3].attachment;
+        const binLink = binAttachment.attachment;
         await jobApi.createJob(name, template, binaryName, binLink);
-        return "Job created successfully";
-    } catch (err) {
-        return "Job creation failed, error: " + err.response.data;
+    } catch (e) {
+        await jobApi.createJob(name, template, binaryName);
     }
+    return "Job created successfully";
 };
 
 module.exports = { createJob };

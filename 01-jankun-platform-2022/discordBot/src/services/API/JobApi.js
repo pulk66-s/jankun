@@ -5,13 +5,23 @@ class JobApi extends BaseApi {
         super("http://localhost:5000/api/jobs");
     }
 
-    async createJob(name, template, binaryName, binAttachment) {
-        const response = await this.post("/", {
-            name: name,
-            template: template,
-            binary_name: binaryName,
-            binary_link: binAttachment
-        });
+    async createJob(name, template, binaryName, binAttachment=null) {
+        let data = {}
+        if (binAttachment) {
+            data = {
+                name: name,
+                template: template,
+                binary_name: binaryName,
+                bin: binAttachment,
+            };
+        } else {
+            data = {
+                name: name,
+                template: template,
+                binary_name: binaryName
+            }
+        }
+        const response = await this.post("/", data);
         return response;
     }
 

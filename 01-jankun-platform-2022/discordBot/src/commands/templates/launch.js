@@ -1,7 +1,6 @@
 const { createTemplate } = require("./create");
 
 const templateLaunchCommand = async (args, from) => {
-    console.log("args", args)
     const subCommand = args[0];
     const subCommandName = subCommand.name;
 

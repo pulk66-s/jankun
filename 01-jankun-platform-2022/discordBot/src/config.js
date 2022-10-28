@@ -80,6 +80,37 @@ const commands = [
                     }
                 ],
             },
+            {
+                name: "addtest",
+                description: "Add a test to a job",
+                type: 1,
+                options: [
+                    {
+                        name: "name",
+                        description: "The name of the test",
+                        type: 3,
+                        required: true,
+                    },
+                    {
+                        name: "input",
+                        description: "The input of the test",
+                        type: 3,
+                        required: true,
+                    },
+                    {
+                        name: "output",
+                        description: "The output of the test",
+                        type: 3,
+                        required: true,
+                    },
+                    {
+                        name: "job",
+                        description: "The job you want to add the test to (uuid)",
+                        type: 3,
+                        required: true,
+                    }
+                ]
+            }
         ],
     },
     {
