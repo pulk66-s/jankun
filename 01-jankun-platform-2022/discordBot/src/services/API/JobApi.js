@@ -12,7 +12,7 @@ class JobApi extends BaseApi {
                 name: name,
                 template: template,
                 binary_name: binaryName,
-                bin: binAttachment,
+                binary_link: binAttachment,
             };
         } else {
             data = {
