@@ -1,6 +1,8 @@
 from Models.Job import Job as JobModel
 from Utils.Jenkins import Jenkins
 from Utils.DB import DB
+import requests
+import os
 
 class Job:
     
@@ -8,6 +10,17 @@ class Job:
         self.jenkins = Jenkins()
         self.db = DB()
         self.template_path = "../../jankun/xml/"
+        self.bin_path = "../../jankun/bin/"
+
+    def __download_bin(self, job):
+        folder = self.bin_path + job.name
+        full_path = folder + "/" + job.binary_name
+        res = requests.get(job.binary_link)
+        if not os.path.exists(folder):
+            os.mkdir(folder)
+        with open(full_path, "wb") as f:
+            f.write(res.content)
+        os.chmod(full_path, 0o777)
 
     def delete(self, name=None):
         req = None
@@ -47,4 +60,5 @@ class Job:
         if not self.jenkins.create_job(job.name, templateName):
             self.delete(name=job.name)
             raise Exception("Job already existing, 400")
+        self.__download_bin(job)
         return "Job created", 201

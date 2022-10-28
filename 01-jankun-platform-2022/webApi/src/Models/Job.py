@@ -10,3 +10,4 @@ class Job(AModel):
     template: str = None
     archived: bool = False
     binary_name: str = None
+    binary_link: str = None
