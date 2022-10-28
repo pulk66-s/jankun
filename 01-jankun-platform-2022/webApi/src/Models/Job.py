@@ -4,8 +4,9 @@ from Models.AModel import AModel
 @dataclass(kw_only=True)
 class Job(AModel):
 
-    uuid: str = None
+    database: str = field(init=False, default="Job")
+    uuid: str = ""
     name: str = None
     template: str = None
-    database: str = field(init=False, default="Job")
     archived: bool = False
+    binary_name: str = None

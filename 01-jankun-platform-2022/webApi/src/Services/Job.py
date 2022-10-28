@@ -46,7 +46,7 @@ class Job:
             raise Exception("Job not created, 500")
         if not self.jenkins.create_job(job.name, templateName):
             self.delete(name=job.name)
-            raise Exception("Unknown, 400")
+            raise Exception("Job already existing, 400")
         return "Job created", 201
 
     def create_template(self, data):
