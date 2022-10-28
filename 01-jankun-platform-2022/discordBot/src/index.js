@@ -9,7 +9,7 @@ client.on("ready", () => {
 
 initCmdDoc();
 
-client.on("interactionCreate", async interaction => {
+client.on("interactionCreate", async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
 
     await parseCommand(interaction);

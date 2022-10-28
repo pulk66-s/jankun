@@ -1,11 +1,12 @@
-const { REST, Routes } = require('discord.js');
+const { REST, Routes } = require("discord.js");
 
-const TOKEN = "<DISCORD_BOT_TOKEN>"
+const TOKEN =
+    "<DISCORD_BOT_TOKEN>";
 
 const commands = [
     {
-        name: 'ping',
-        description: 'Replies with Pong!',
+        name: "ping",
+        description: "Replies with Pong!",
     },
     {
         name: "register",
@@ -15,15 +16,15 @@ const commands = [
                 name: "username",
                 description: "The username you want to use",
                 type: 3,
-                required: true
+                required: true,
             },
             {
                 name: "email",
                 description: "The email you want to use",
                 type: 3,
-                required: true
-            }
-        ]
+                required: true,
+            },
+        ],
     },
     {
         name: "build",
@@ -33,19 +34,20 @@ const commands = [
                 name: "project",
                 description: "The project you want to build",
                 type: 3,
-                required: true
+                required: true,
             },
             {
                 name: "file",
                 description: "The .zip that contains the project",
                 type: 11,
-                required: true
-            }
-        ]
+                required: true,
+            },
+        ],
     },
     {
         name: "job",
         description: "All the commands related to jobs",
+        type: 1,
         options: [
             {
                 name: "create",
@@ -56,31 +58,67 @@ const commands = [
                         name: "name",
                         description: "The name of the job",
                         type: 3,
-                        required: true
+                        required: true,
                     },
                     {
                         name: "template",
                         description: "The template you want to use",
                         type: 3,
-                        required: true
-                    }
-                ]
-            }
-        ]
-    }
+                        required: true,
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        name: "template",
+        description: "All the commands related to tests templates",
+        type: 1,
+        options: [
+            {
+                name: "create",
+                description: "Create a template",
+                type: 1,
+                options: [
+                    {
+                        name: "job",
+                        description:
+                            "The job you want to create the template for",
+                        type: 3,
+                        required: true,
+                    },
+                    {
+                        name: "name",
+                        description: "The name of the template",
+                        type: 3,
+                        required: true,
+                    },
+                    {
+                        name: "file",
+                        description: "The .zip that contains the template",
+                        type: 11,
+                        required: true,
+                    },
+                ],
+            },
+        ],
+    },
 ];
 
 const initCmdDoc = async () => {
-    const CLIENT_ID = "1033138148072489040"
-    const rest = new REST({ version: '10' }).setToken(TOKEN);
+    const CLIENT_ID = "1033138148072489040";
+    const rest = new REST({ version: "10" }).setToken(TOKEN);
     try {
-        console.log('Started refreshing application (/) commands.');
+        console.log("Started refreshing application (/) commands.");
 
-        await rest.put(Routes.applicationCommands(CLIENT_ID), { body: commands });
+        await rest.put(Routes.applicationCommands(CLIENT_ID), {
+            body: commands,
+        });
 
-        console.log('Successfully reloaded application (/) commands.');
+        console.log("Successfully reloaded application (/) commands.");
     } catch (error) {
+        console.error(error);
     }
-}
+};
 
 module.exports = { initCmdDoc, TOKEN };
