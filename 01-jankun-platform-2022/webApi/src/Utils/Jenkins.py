@@ -1,6 +1,7 @@
 import os
 import jenkins
 import dotenv
+import requests
 
 class Jenkins:
     
@@ -11,6 +12,7 @@ class Jenkins:
             username=os.getenv("JENKINS_USERNAME"),
             password=os.getenv("JENKINS_PASSWORD")
         )
+        self.jenkins_url = os.getenv("JENKINS_URL")
 
     def create_job(self, name, job_template) -> bool:
         try:
@@ -19,3 +21,21 @@ class Jenkins:
             return True
         except:
             return False
+
+    def launch_test_default_binary_job(self, str_input, str_output, bin_path):
+        with open(bin_path, "rb") as f:
+            params = {
+                "input": str_input,
+                "output": str_output
+            }
+            files = {
+                "bin": f.read()
+            }
+            url = f"{self.jenkins_url}/job/testDefaultBinary/buildWithParameters"
+            auth = (os.getenv("JENKINS_USERNAME"), os.getenv("JENKINS_ADMIN_TOKEN"))
+            requests.post(
+                url=url,
+                params=params,
+                files=files,
+                auth=auth
+            )

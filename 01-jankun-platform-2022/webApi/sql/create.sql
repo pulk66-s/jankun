@@ -26,5 +26,6 @@ create table Test(
     str_output text not null,
     job_uuid UUID not null,
     archived boolean not null default false,
+    valid boolean not null default false,
     foreign key (job_uuid) references Job(uuid)
 );

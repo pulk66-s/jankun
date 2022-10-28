@@ -22,6 +22,13 @@ class Job:
             f.write(res.content)
         os.chmod(full_path, 0o777)
 
+    def get_full_bin_path(self, job):
+        return self.bin_path + job.name + "/" + job.binary_name
+
+    def have_bin(self, job):
+        full_path = self.get_full_bin_path(job)
+        return os.path.exists(full_path)
+
     def delete(self, name=None):
         req = None
         if name is not None:
@@ -62,6 +69,7 @@ class Job:
         if not self.jenkins.create_job(job.name, templateName):
             self.delete(name=job.name)
             raise Exception("Job already existing, 400")
+        print(job)
         if job.binary_link is not None:
             self.__download_bin(job)
         return "Job created", 201

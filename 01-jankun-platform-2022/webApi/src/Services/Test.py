@@ -1,15 +1,36 @@
 from Utils.DB import DB
 from Models.Test import Test as TestModel
+from Models.Job import Job as JobModel
+from Services.Job import Job as JobService
+from Utils.Jenkins import Jenkins
 
 class Test:
     
     def __init__(self):
         self.db = DB()
+        self.job_service = JobService()
+        self.jenkins = Jenkins()
+
+    def test_test(self, job, test):
+        bin_path = self.job_service.get_full_bin_path(job)
+        self.jenkins.launch_test_default_binary_job(test.str_input, test.str_output, bin_path)
+        return True
 
     def create(self, data):
-        print("data", data)
         test = TestModel(**data)
+        keys, _ = test.get_infos()
+        for i in ["job_uuid", "name", "str_input", "str_output"]:
+            if i not in keys:
+                raise Exception("Missing field: " + i)
         req = test.create_request()
+        job = self.job_service.get(uuid=test.job_uuid)
+        if job == []:
+            raise Exception("Job not found, 400")
+        job = JobModel(**job[0])
+        if not self.job_service.have_bin(job):
+            raise Exception("this job has no default binary, 400")
+        if not self.test_test(job, test):
+            raise Exception("Test invalid, 400")
         if not self.db.post(req):
             raise Exception("Failed to create test, 400")
         return "Test created", 201
