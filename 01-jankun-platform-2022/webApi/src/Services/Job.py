@@ -17,10 +17,12 @@ class Job:
             raise Exception("Job not found, 404")
         self.db.post(req)
 
-    def get(self, name=None):
+    def get(self, name=None, uuid=None):
         req = None
         if name is not None:
             req = JobModel(name=name).get_request()
+        elif uuid is not None:
+            req = JobModel(uuid=uuid).get_request()
         else:
             req = JobModel().get_request()
         return self.db.get(req)
@@ -46,3 +48,6 @@ class Job:
             self.delete(name=job.name)
             raise Exception("Unknown, 400")
         return "Job created", 201
+
+    def create_template(self, data):
+        pass
