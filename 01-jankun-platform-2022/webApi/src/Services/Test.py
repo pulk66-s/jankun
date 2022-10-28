@@ -7,6 +7,7 @@ class Test:
         self.db = DB()
 
     def create(self, data):
+        print("data", data)
         test = TestModel(**data)
         req = test.create_request()
         if not self.db.post(req):
