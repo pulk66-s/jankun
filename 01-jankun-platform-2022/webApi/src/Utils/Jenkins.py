@@ -22,11 +22,13 @@ class Jenkins:
         except:
             return False
 
-    def launch_test_default_binary_job(self, str_input, str_output, bin_path):
+    def launch_test_default_binary_job(self, str_input, str_output, bin_path, test_uuid):
         with open(bin_path, "rb") as f:
             params = {
                 "input": str_input,
-                "output": str_output
+                "output": str_output,
+                "test_uuid": test_uuid,
+                "callback_url": "http://localhost:5000/api/tests/valid"
             }
             files = {
                 "bin": f.read()

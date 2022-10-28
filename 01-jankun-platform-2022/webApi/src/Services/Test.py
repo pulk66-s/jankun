@@ -11,10 +11,9 @@ class Test:
         self.job_service = JobService()
         self.jenkins = Jenkins()
 
-    def test_test(self, job, test):
+    def __test_test(self, job, test):
         bin_path = self.job_service.get_full_bin_path(job)
-        self.jenkins.launch_test_default_binary_job(test.str_input, test.str_output, bin_path)
-        return True
+        self.jenkins.launch_test_default_binary_job(test.str_input, test.str_output, bin_path, test.uuid)
 
     def create(self, data):
         test = TestModel(**data)
@@ -29,10 +28,12 @@ class Test:
         job = JobModel(**job[0])
         if not self.job_service.have_bin(job):
             raise Exception("this job has no default binary, 400")
-        if not self.test_test(job, test):
-            raise Exception("Test invalid, 400")
         if not self.db.post(req):
             raise Exception("Failed to create test, 400")
+        req = test.get_request()
+        res = self.db.get(req)
+        test = TestModel(**res[0])
+        self.__test_test(job, test)
         return "Test created", 201
 
     def delete(self, uuid=None):
