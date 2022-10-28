@@ -25,6 +25,14 @@ class JobApi extends BaseApi {
         return response;
     }
 
+    async getJobs(uuid = null) {
+        if (uuid) {
+            return await this.get(`/${uuid}/tests`);
+        } else {
+            return await this.get("/");
+        }   
+    }
+
 }
 
 module.exports = { JobApi };

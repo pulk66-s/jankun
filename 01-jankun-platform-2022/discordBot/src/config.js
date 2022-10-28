@@ -76,8 +76,8 @@ const commands = [
                         name: "bin",
                         description: "The bin you want to use",
                         type: 11,
-                        required: false
-                    }
+                        required: false,
+                    },
                 ],
             },
             {
@@ -105,12 +105,26 @@ const commands = [
                     },
                     {
                         name: "job",
-                        description: "The job you want to add the test to (uuid)",
+                        description:
+                            "The job you want to add the test to (uuid)",
                         type: 3,
                         required: true,
-                    }
-                ]
-            }
+                    },
+                ],
+            },
+            {
+                name: "get",
+                description: "Get a job",
+                type: 1,
+                options: [
+                    {
+                        name: "uuid",
+                        description: "The job you want to get (uuid)",
+                        type: 3,
+                        required: false,
+                    },
+                ],
+            },
         ],
     },
     {
