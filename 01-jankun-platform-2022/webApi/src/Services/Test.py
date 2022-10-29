@@ -11,6 +11,7 @@ class Test:
         self.db = DB()
         self.job_service = JobService()
         self.jenkins = Jenkins()
+        self.max_name_len = 36
 
     def __test_test(self, job, test):
         bin_path = self.job_service.get_full_bin_path(job)
@@ -30,12 +31,17 @@ class Test:
         res = requests.get(url)
         test.str_output = res.text
 
+    def __check_name(self, name):
+        if len(name) > self.max_name_len:
+            raise Exception(f"Name too long (max: {self.max_name_len}), 400")
+
     def create(self, data):
         test = TestModel(**data)
         keys, _ = test.get_infos()
         for i in ["job_uuid", "name"]:
             if i not in keys:
                 raise Exception("Missing field: " + i)
+        self.__check_name(test.name)
         if "str_input" not in keys and "str_input_file" not in keys:
             raise Exception("Missing field: str_input or str_input_file")
         if "str_output" not in keys and "str_output_file" not in keys:
@@ -72,10 +78,13 @@ class Test:
             raise Exception("Failed to delete test, 400")
         return "Test deleted", 200
 
-    def get(self, uuid=None, valid=True, test=None):
+    def get(self, uuid=None, valid=True, test=None, job_uuid=None):
         req = None
         if test is not None:
             req = test.get_request()
+        elif job_uuid is not None:
+            req = TestModel(job_uuid=job_uuid, valid=valid).get_request()
+            print("req", req)
         elif uuid is not None:
             req = TestModel(uuid=uuid, valid=valid).get_request()
         else:

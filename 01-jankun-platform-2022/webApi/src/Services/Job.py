@@ -40,10 +40,10 @@ class Job:
         full_path = self.get_full_bin_path(job)
         return os.path.exists(full_path)
 
-    def delete(self, name=None):
+    def delete(self, uuid=None):
         req = None
-        if name is not None:
-            req = JobModel(name=name).delete_request(force=True)
+        if uuid is not None:
+            req = JobModel(uuid=uuid).delete_request(force=True)
         if req is None:
             raise Exception("Job not found, 404")
         self.db.post(req)
