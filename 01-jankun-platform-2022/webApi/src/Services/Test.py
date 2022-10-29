@@ -3,6 +3,7 @@ from Models.Test import Test as TestModel
 from Models.Job import Job as JobModel
 from Services.Job import Job as JobService
 from Utils.Jenkins import Jenkins
+import requests
 
 class Test:
     
@@ -13,14 +14,39 @@ class Test:
 
     def __test_test(self, job, test):
         bin_path = self.job_service.get_full_bin_path(job)
+        print("str input")
+        print(test.str_input)
+        print("str output")
+        print(test.str_output)
         self.jenkins.launch_test_default_binary_job(test.str_input, test.str_output, bin_path, test.uuid)
+
+    def __read_input_file(self, test):
+        url = test.str_input_file
+        res = requests.get(url)
+        test.str_input = res.text
+
+    def __read_output_file(self, test):
+        url = test.str_output_file
+        res = requests.get(url)
+        test.str_output = res.text
 
     def create(self, data):
         test = TestModel(**data)
         keys, _ = test.get_infos()
-        for i in ["job_uuid", "name", "str_input", "str_output"]:
+        for i in ["job_uuid", "name"]:
             if i not in keys:
                 raise Exception("Missing field: " + i)
+        if "str_input" not in keys and "str_input_file" not in keys:
+            raise Exception("Missing field: str_input or str_input_file")
+        if "str_output" not in keys and "str_output_file" not in keys:
+            raise Exception("Missing field: str_output or str_output_file")
+        if "str_input_file" in keys:
+            self.__read_input_file(test)
+            test.str_input_file = None
+        if "str_output_file" in keys:
+            self.__read_output_file(test)
+            test.str_output_file = None
+        print(test)
         req = test.create_request()
         job = self.job_service.get(uuid=test.job_uuid)
         if job == []:
@@ -74,5 +100,5 @@ class Test:
         job = JobModel(**job[0])
         path = self.job_service.get_test_list_path(job)
         with open(path, "a") as f:
-            f.write(f"{i}<<>>{o}\n")
+            f.write(f"\n%§%§%§{i}<<>>{o}")
         return "Test validated", 200

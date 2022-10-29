@@ -60,6 +60,7 @@ class Job:
 
     def create(self, job):
         job = JobModel(**job)
+        print(job)
         req = None
         keys, _ = job.get_infos()
         for i in ["name", "template", "binary_name"]:

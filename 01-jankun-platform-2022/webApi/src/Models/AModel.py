@@ -54,6 +54,6 @@ class AModel(ABC):
     def is_completed(self) -> bool:
         obj = self.__dict__
         for i in self.mandatory_params:
-            if obj[i] is None or obj[i] is "":
+            if obj[i] is None or obj[i] == "":
                 return False
         return True
