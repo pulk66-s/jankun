@@ -11,3 +11,9 @@ buildService = Build()
 def create_build():
     if request.method == "POST":
         return buildService.launch_build(request.json)
+
+@BP.route("/sendreport/<uuid>", methods=["POST"])
+@json_response
+def build_send_report(uuid):
+    if request.method == "POST":
+        return buildService.send_report(uuid, request.files["log.txt"])

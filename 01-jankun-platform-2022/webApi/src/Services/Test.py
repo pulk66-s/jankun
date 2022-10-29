@@ -64,4 +64,15 @@ class Test:
         req = test.update_request(new_test)
         if not self.db.post(req):
             raise Exception("Failed to update test, 400")
+        test = TestModel(**self.get(test=new_test)[0])
+        print(test)
+        i = test.str_input
+        o = test.str_output
+        job = self.job_service.get(uuid=test.job_uuid)
+        if job == []:
+            raise Exception("Job not found, 400")
+        job = JobModel(**job[0])
+        path = self.job_service.get_test_list_path(job)
+        with open(path, "a") as f:
+            f.write(f"{i}<<>>{o}\n")
         return "Test validated", 200
