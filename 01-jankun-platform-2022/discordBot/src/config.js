@@ -31,7 +31,7 @@ const commands = [
         description: "build a project and test it",
         options: [
             {
-                name: "project",
+                name: "job_uuid",
                 description: "The project you want to build",
                 type: 3,
                 required: true,
@@ -92,23 +92,35 @@ const commands = [
                         required: true,
                     },
                     {
-                        name: "input",
-                        description: "The input of the test",
-                        type: 3,
-                        required: true,
-                    },
-                    {
-                        name: "output",
-                        description: "The output of the test",
-                        type: 3,
-                        required: true,
-                    },
-                    {
                         name: "job",
                         description:
                             "The job you want to add the test to (uuid)",
                         type: 3,
                         required: true,
+                    },
+                    {
+                        name: "input",
+                        description: "The input of the test",
+                        type: 3,
+                        required: false,
+                    },
+                    {
+                        name: "input_file",
+                        description: "The input file of the test",
+                        type: 11,
+                        required: false,
+                    },
+                    {
+                        name: "output_file",
+                        description: "The output file of the test",
+                        type: 11,
+                        required: false,
+                    },
+                    {
+                        name: "output",
+                        description: "The output of the test",
+                        type: 3,
+                        required: false,
                     },
                 ],
             },

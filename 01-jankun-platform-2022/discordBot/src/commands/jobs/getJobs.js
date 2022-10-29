@@ -14,6 +14,9 @@ const getJobs = async (command) => {
     for (let data of datas) {
         res += `Job ${data.uuid} : ${data.name} \n`;
     }
+    if (res === "") {
+        res = "No jobs found";
+    }
     return res;
 }
 

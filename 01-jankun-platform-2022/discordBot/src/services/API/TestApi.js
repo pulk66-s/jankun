@@ -1,20 +1,54 @@
 const { BaseApi } = require("./BaseApi");
 
 class TestApi extends BaseApi {
-
     constructor() {
         super("http://localhost:5000/api/tests");
     }
 
-    async createTest(name, input, output, job) {
-        return await this.post("/", {
-            name: name,
-            str_input: input,
-            str_output: output,
-            job_uuid: job,
-        })
+    async createTest(
+        name,
+        job,
+        input = undefined,
+        input_file = undefined,
+        output = undefined,
+        output_file = undefined
+    ) {
+        let data = {};
+        if (input) {
+            if (output) {
+                data = {
+                    name: name,
+                    str_input: input,
+                    str_output: output,
+                    job_uuid: job,
+                };
+            } else {
+                data = {
+                    name: name,
+                    str_input: input,
+                    str_output_file: output_file,
+                    job_uuid: job,
+                };
+            }
+        } else {
+            if (output) {
+                data = {
+                    name: name,
+                    str_input_file: input_file,
+                    str_output: output,
+                    job_uuid: job,
+                };
+            } else {
+                data = {
+                    name: name,
+                    str_input_file: input_file,
+                    str_output_file: output_file,
+                    job_uuid: job,
+                };
+            }
+        }
+        return await this.post("/", data);
     }
-
 }
 
 module.exports = { TestApi };
