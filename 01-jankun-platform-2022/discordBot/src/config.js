@@ -81,6 +81,19 @@ const commands = [
                 ],
             },
             {
+                name: "gettests",
+                description: "Get all the tests of a job",
+                type: 1,
+                options: [
+                    {
+                        name: "job_uuid",
+                        description: "The job you want to get the tests from",
+                        type: 3,
+                        required: true,
+                    },
+                ],
+            },
+            {
                 name: "addtest",
                 description: "Add a test to a job",
                 type: 1,

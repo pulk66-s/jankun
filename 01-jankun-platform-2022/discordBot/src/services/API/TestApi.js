@@ -1,8 +1,17 @@
 const { BaseApi } = require("./BaseApi");
+const { JobApi } = require("./JobApi");
 
 class TestApi extends BaseApi {
     constructor() {
         super("http://localhost:5000/api/tests");
+        this.jobApi = new JobApi();
+    }
+
+    async getTests(job_uuid = undefined) {
+        if (job_uuid) {
+            return await this.jobApi.getJobTest(job_uuid);
+        }
+        return await this.get("/");
     }
 
     async createTest(

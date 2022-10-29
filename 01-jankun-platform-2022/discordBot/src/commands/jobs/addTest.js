@@ -26,34 +26,34 @@ const addTest = async (command) => {
     let output = undefined;
     let output_file = undefined;
 
-    if (haveInputFile) {
-        input_file = getVar(command, "input_file").attachment.attachment;
-        if (haveOutputFile) {
-            output_file = getVar(command, "output_file").attachment.attachment;
+    try {
+        if (haveInputFile) {
+            input_file = getVar(command, "input_file").attachment.attachment;
+            if (haveOutputFile) {
+                output_file = getVar(command, "output_file").attachment.attachment;
+            } else {
+                output = getVar(command, "output").value;
+            }
         } else {
-            output = getVar(command, "output").value;
+            input = getVar(command, "input").value;
+            if (haveOutputFile) {
+                output_file = getVar(command, "output_file").attachment.attachment;
+            } else {
+                output = getVar(command, "output").value;
+            }
         }
-    } else {
-        input = getVar(command, "input").value;
-        if (haveOutputFile) {
-            output_file = getVar(command, "output_file").attachment.attachment;
-        } else {
-            output = getVar(command, "output").value;
-        }
+    } catch (err) {
+        return "You must have an input and an output " + err;
     }
     console.log(input, input_file, output, output_file);
-    try {
-        return await testApi.createTest(
-            name,
-            job,
-            input,
-            input_file,
-            output,
-            output_file
-        );
-    } catch (err) {
-        return "Error while creating test: " + err;
-    }
+    return await testApi.createTest(
+        name,
+        job,
+        input,
+        input_file,
+        output,
+        output_file
+    );
 };
 
 module.exports = { addTest };

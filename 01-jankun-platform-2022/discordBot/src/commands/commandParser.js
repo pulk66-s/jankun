@@ -18,9 +18,11 @@ const parseCommand = async (interaction) => {
         template: templateLaunchCommand,
     };
     try {
-        interaction.reply(
-            await funcs[commandName](interaction.options.data, interaction.user)
+        const res = await funcs[commandName](
+            interaction.options.data,
+            interaction.user
         );
+        interaction.reply(res);
     } catch (error) {
         console.error(error);
         interaction.reply("Command failed");
