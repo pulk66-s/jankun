@@ -1,5 +1,8 @@
 #!/bin/bash
 
-curl http://localhost:8080/job/Jankun/buildWithParameters \
+curl http://localhost:8080/job/testDefaultBinary/buildWithParameters \
     --user admin:<JENKINS_TOKEN> \
-    --form project.zip=@/home/me-an-intellectual/Perso/test/test.zip
+    --form bin=@/home/me-an-intellectual/Perso/test/Jankun/helloWorld/my_putstr \
+    --form input=helloWorld \
+    --form output=helloWorld
+

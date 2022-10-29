@@ -16,6 +16,14 @@
                     <name>binaryName</name>
                     <description>name of the binary</description>
                 </hudson.model.StringParameterDefinition>
+                <hudson.model.StringParameterDefinition>
+                    <name>callback_url</name>
+                    <description>url to callback to</description>
+                </hudson.model.StringParameterDefinition>
+                <hudson.model.StringParameterDefinition>
+                    <name>user_uuid</name>
+                    <description>uuid of the user that sent the build</description>
+                </hudson.model.StringParameterDefinition>
             </parameterDefinitions>
         </hudson.model.ParametersDefinitionProperty>
     </properties>
@@ -44,7 +52,8 @@
             cd -
 
             ./$binaryName
-            ./tests
+            ./tests $binaryName
+            curl -X POST --form log.txt=@log.txt $callback_url/$user_uuid
         </command>
         <configuredLocalRules/>
         </hudson.tasks.Shell>
