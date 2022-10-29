@@ -21,11 +21,13 @@ create table Job(
 
 create table Test(
     uuid UUID primary key not null default UUID(),
-    name text unique not null,
+    name text not null,
     str_input text not null,
     str_output text not null,
     job_uuid UUID not null,
     archived boolean not null default false,
     valid boolean not null default false,
-    foreign key (job_uuid) references Job(uuid)
+    foreign key (job_uuid) references Job(uuid),
+    unique (name, job_uuid),
+    unique (str_input, str_output, job_uuid)
 );
