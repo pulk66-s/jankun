@@ -2,6 +2,7 @@ const { registerCommand } = require("./users/register.js");
 const { buildLaunchCommand } = require("./build/launch.js");
 const { jobLaunchCommand } = require("./jobs/launch.js");
 const { templateLaunchCommand } = require("./templates/launch.js");
+const { testsLaunchCommand } = require("./tests/launch.js");
 
 const pingCommand = async (args, from) => {
     return "Pong!";
@@ -16,6 +17,7 @@ const parseCommand = async (interaction) => {
         build: buildLaunchCommand,
         job: jobLaunchCommand,
         template: templateLaunchCommand,
+        tests: testsLaunchCommand,
     };
     try {
         const res = await funcs[commandName](

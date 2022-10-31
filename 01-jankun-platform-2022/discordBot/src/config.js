@@ -9,6 +9,26 @@ const commands = [
         description: "Replies with Pong!",
     },
     {
+        name: "tests",
+        description: "all tests relative commands",
+        type: 1,
+        options: [
+            {
+                name: "get",
+                description: "get a test",
+                type: 1,
+                options: [
+                    {
+                        name: "uuid",
+                        description: "the uuid of the test",
+                        type: 3,
+                        required: true
+                    }
+                ]
+            }
+        ]
+    },
+    {
         name: "register",
         description: "Register a user to the database, so you can use the bot",
         options: [

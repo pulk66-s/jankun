@@ -25,7 +25,7 @@ const createEmbeddedMessage = (datas, job, page = 1) => {
 
     const namesStr = names.join("\n");
     const uuidsStr = uuids.join("\n");
-    const exampleEmbed = new EmbedBuilder()
+    const embed = new EmbedBuilder()
         .setColor(0x0099ff)
         .setTitle(`Tests list`)
         .setDescription(`Tests list for project ${job.name}`)
@@ -41,7 +41,7 @@ const createEmbeddedMessage = (datas, job, page = 1) => {
         })
         .setTimestamp();
     return {
-        embeds: [exampleEmbed],
+        embeds: [embed],
     };
 };
 
