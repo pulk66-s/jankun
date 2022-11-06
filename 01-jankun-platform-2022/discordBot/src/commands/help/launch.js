@@ -3,12 +3,20 @@ const { allCommandList } = require("./commands/all.js");
 const { pingCommandDescription } = require("./commands/ping.js");
 const { helpCommandDescription } = require("./commands/help.js");
 const { registerCommandDescription } = require("./commands/register.js");
+const { buildCommandDescription } = require("./commands/build.js");
+const { jobCommandDescription } = require("./commands/job.js");
+const { templateCommandDescription } = require("./commands/template.js");
+const { testsCommandDescription } = require("./commands/test.js");
 
 const findCommand = async (commandName) => {
     const messages = {
         ping: pingCommandDescription,
         help: helpCommandDescription,
         register: registerCommandDescription,
+        build: buildCommandDescription,
+        job: jobCommandDescription,
+        template: templateCommandDescription,
+        tests: testsCommandDescription,
     };
     return {
         name: commandName,
