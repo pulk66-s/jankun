@@ -9,6 +9,18 @@ const commands = [
         description: "Replies with Pong!",
     },
     {
+        name: "help",
+        description: "Replies with a list of commands",
+        options: [
+            {
+                name: "command",
+                description: "The command you need help with",
+                type: 3,
+                required: false,
+            }
+        ]
+    },
+    {
         name: "tests",
         description: "all tests relative commands",
         type: 1,
