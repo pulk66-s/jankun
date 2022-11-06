@@ -2,11 +2,13 @@ const { EmbedBuilder } = require("discord.js");
 const { allCommandList } = require("./commands/all.js");
 const { pingCommandDescription } = require("./commands/ping.js");
 const { helpCommandDescription } = require("./commands/help.js");
+const { registerCommandDescription } = require("./commands/register.js");
 
 const findCommand = async (commandName) => {
     const messages = {
         ping: pingCommandDescription,
         help: helpCommandDescription,
+        register: registerCommandDescription,
     };
     return {
         name: commandName,
