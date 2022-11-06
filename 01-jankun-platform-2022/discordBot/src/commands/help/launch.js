@@ -8,15 +8,19 @@ const findCommand = async (commandName) => {
     };
     return {
         name: commandName,
-        description: await messages[commandName](),
+        ...await messages[commandName](),
     };
 };
 
 const createEmbed = (command) => {
     return new EmbedBuilder()
-        .setColor("#0099ff")
-        .setTitle(command.name)
+        .setColor(0x0099ff)
+        .setTitle(`Help for ${command.name}`)
         .setDescription(command.description)
+        .addFields({
+            name: "Parameters",
+            value: command.params.length > 0 ? command.params.join("\n") : "None",
+        })
         .setTimestamp();
 };
 

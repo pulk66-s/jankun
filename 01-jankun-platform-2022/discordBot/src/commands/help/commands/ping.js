@@ -1,5 +1,8 @@
 const pingCommandDescription = async () => {
-    return "This command is used to test if the bot is online";
+    return {
+        description: "This command is used to test if the bot is online",
+        params: []
+    };
 };
 
 module.exports = { pingCommandDescription };
