@@ -1,0 +1,5 @@
+**/__pycache__
+**/*.rest
+**/*.env
+docker/api/src
+docker/db/docker-entrypoint-initdb.d/*.sql
