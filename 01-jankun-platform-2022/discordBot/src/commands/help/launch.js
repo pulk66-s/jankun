@@ -6,7 +6,7 @@ const { registerCommandDescription } = require("./commands/register.js");
 const { buildCommandDescription } = require("./commands/build.js");
 const { jobCommandDescription } = require("./commands/job.js");
 const { templateCommandDescription } = require("./commands/template.js");
-const { testsCommandDescription } = require("./commands/test.js");
+const { testsCommandDescription } = require("./commands/tests.js");
 
 const findCommand = async (commandName) => {
     const messages = {
