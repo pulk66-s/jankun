@@ -22,12 +22,19 @@ fn main() {
     let suite = manifest
         .generate_suite()
         .expect("Failed to generate test suite from manifest");
-    let (_passed, failed, errors) = suite.run(&mut trace);
-    
-    trace.save("trace-pedago.txt")
+    let suite_res = match suite.run(&mut trace) {
+        Ok(r) => r,
+        Err(e) => {
+            trace.log(&e);
+            std::process::exit(1);
+        }
+    };
+
+    trace
+        .save("trace-pedago.txt")
         .expect("Failed to save trace file");
-    
-    if failed > 0 || errors > 0 {
+
+    if suite_res.failed > 0 || suite_res.error > 0 {
         std::process::exit(1);
     }
 }
