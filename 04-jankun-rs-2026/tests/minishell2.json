@@ -1,0 +1,835 @@
+{
+	"module": "B-PSU-210",
+	"project": "minishell2",
+    "skills": {
+        "01 - basic tests": {
+            "traceTypes": [
+                "basic"
+            ],
+            "weight": 1,
+            "output": [
+                {
+                    "name": "Rien",
+                    "stdin": "",
+                    "expected": "",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "Simple exec",
+                    "stdin": [
+                        "pwd",
+                        "id"
+                    ],
+                    "expected": "^$PWD\\n$(id)",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "run simple commands",
+                    "setup": "./tests/basic_minishell_setup.sh setup",
+                    "clean": "./tests/basic_minishell_setup.sh clean",
+                    "stdin": [
+                        "cat /etc/resolv.conf",
+                        "ls -l folder",
+                        "pwd"
+                    ],
+                    "expected": "$(cat /etc/resolv.conf)\\n$(ls -l folder)\\n$PWD",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "wrong simple command",
+                    "stdin": "exitt",
+                    "expect_status_code": 1
+                },
+                {
+                    "name": "SegFault without core dump",
+                    "stdin": "tests/segf",
+                    "expect_status_code": 139
+                }
+            ]
+        },
+        "02 - path handling": {
+            "traceTypes": [
+                "intermediate"
+            ],
+            "weight": 1,
+            "output": [
+                {
+                    "name": "PATH 1",
+                    "stdin": "pwd",
+                    "setup": "PATH=/usr/bin",
+                    "expected": "^$PWD",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 2",
+                    "stdin": "pwd",
+                    "setup": "PATH=/bin",
+                    "expected": "^$PWD",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 3",
+                    "clean": "./tests/basic_minishell_setup.sh clean; rm -rf chktst",
+                    "setup": "./tests/basic_minishell_setup.sh setup; mkdir -p chktst; cp $(which ls) chktst/tst; PATH='/bin'",
+                    "stdin": "chktst/tst -l folder",
+                    "expected": "^$(ls -l folder)",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 4",
+                    "setup": "mkdir tmpmoul; cp $(which cat) tmpmoul/ls; PATH='/root:/proc/toto:tmpmoul:/bin:/usr/bin'",
+                    "clean": "rm -Rf tmpmoul",
+                    "stdin": "ls /etc/resolv.conf",
+                    "expected": "^$(cat /etc/resolv.conf)",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 5",
+                    "setup": "export PATH=''",
+                    "stdin": "ls -l folder",
+                    "expected_err": "ls: Command not found.",
+                    "expect_status_code": 1
+                }
+            ]
+        },
+        "03 - setenv and unsetenv": {
+            "traceTypes": [
+                "intermediate"
+            ],
+            "weight": 1,
+            "output": [
+                {
+                    "name": "setenv and unsetenv",
+                    "setup": "env > .lstenv; while read varenv; do unset $varenv; done < <cat .lstenv | cut -f1 -d=); export PATH=/bin:/usr/bin; export _=ls; export LS_COLORS=RID; export MYBG=4; export LVL=4; export NOTE=2",
+                    "clean": "while read varenv; do export \"$varenv\" 2>/dev/null; done  < <cat .lstenv); rm -f .lstenv",
+                    "stdin": [
+                        "unsetenv HOSTTYPE",
+                        "unsetenv VENDOR",
+                        "unsetenv OSTYPE",
+                        "unsetenv MACHTYPE",
+                        "unsetenv SHLVL",
+                        "unsetenv PWD",
+                        "unsetenv LOGNAME",
+                        "unsetenv USER",
+                        "unsetenv GROUP",
+                        "unsetenv HOST",
+                        "unsetenv REMOTEHOST",
+                        "unsetenv _",
+                        "unsetenv LS_COLORS",
+                        "unsetenv NLSPATH",
+                        "unsetenv NOTE",
+                        "setenv titi",
+                        "setenv tata coucou",
+                        "env",
+                        "env",
+                        "setenv titi efgh",
+                        "setenv titi plop"
+                    ],
+                    "expected": "(?s)titi=.*tata=coucou.*titi=.*tata=coucou",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "setenv and unsetenv with special characters in key or value",
+                    "setup": "env > .lstenv; while read varenv; do unset $varenv; done < <(cat .lstenv | cut -f1 -d=); export PATH=/bin:/usr/bin; export _=ls; export LS_COLORS=RID; export MYBG=4; export LVL=4; export NOTE=2",
+                    "clean": "while read varenv; do export \"$varenv\" 2>/dev/null; done  < <(cat .lstenv); rm -f .lstenv",
+                    "stdin": [
+                        "unsetenv HOSTTYPE VENDOR OSTYPE MACHTYPE SHLVL PWD LOGNAME USER GROUP HOST REMOTEHOST _ LS_COLORS NOTE NLSPATH",
+                        "setenv LS Color=12",
+                        "setenv",
+                        "setenv LS OTHER_VALUE",
+                        "setenv"
+                    ],
+                    "expected": "(?s)LS=Color=12.*LS=OTHER_VALUE",
+                    "expect_status_code": 0
+                }
+            ]
+        },
+        "04 - builtin cd": {
+            "traceTypes": [
+                "intermediate"
+            ],
+            "weight": 1,
+            "output": [
+                {
+                    "name": "cd + simple command",
+                    "setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "clean": "./tests/basic_minishell_setup.sh clean",
+                    "stdin": [
+                        "cd folder",
+                        "ls -l",
+                        "cd /usr/local/bin",
+                        "ls -l"
+                    ],
+                    "expected": "^$(ls -l folder)\\n$(ls -l /usr/local/bin)",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "cd-",
+                    "setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "clean": "./tests/basic_minishell_setup.sh clean",
+                    "stdin": [
+                        "cd folder",
+                        "cd /usr/bin",
+                        "cd -",
+                        "ls -l",
+                        "cd .."
+                    ],
+                    "expected": "^$(ls -l folder)",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "cd and error messages",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "clean": "./tests/basic_minishell_setup.sh clean",
+                    "stdin": [
+                        "cd /bin/ls"
+                    ],
+                    "expected_err": "/bin/ls: Not a directory\\.",
+                    "expect_status_code": 1
+                }
+            ]
+        },
+        "05 - line formatting (space and tabs)": {
+            "traceTypes": [
+                "intermediate"
+            ],
+            "weight": 2,
+            "output": [
+                {
+                    "name": "space 1: spaces at the middle of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "ls     -l"
+                    ],
+                    "expected": "^$(ls -l)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "space 2: spaces at the start + middle of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "     ls     -l"
+                    ],
+                    "expected": "^$(ls -l)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "space 3: spaces at the end of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "ls -l     "
+                    ],
+                    "expected": "^$(ls -l)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "space 4:  spaces at the start + inside + end of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "    ls     -l     -a    "
+                    ],
+                    "expected": "^$(ls -la)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "tab 1: tab at the middle of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "ls\t"
+                    ],
+                    "expected": "^$(ls)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "tab 2: tab at the start of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "\tls"
+                    ],
+                    "expected": "^$(ls)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "tab 3: tab at the start + middle of the command line",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "\tls\t-l"
+                    ],
+                    "expected": "^$(ls -l)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "space and tab: mix of spaces and tabs at the start + middle + end of the command lines",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "\t\t    ls\t     \t-l    \t\t  \t -a   \t\t"
+                    ],
+                    "expected": "^$(ls -la)$",
+                    "expect_status_code": 0
+                }
+            ]
+        },
+        "06 - error handling": {
+            "traceTypes": [
+                "intermediate"
+            ],
+            "weight": 2,
+            "output": [
+                {
+                    "name": "SegFault with core dump: this test depends on a relative path execution",
+                    "setup": "ulimit -c unlimited; export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "./tests/segf"
+                    ],
+                    "expected_err": "Segmentation fault \\(core dumped\\)",
+                    "expect_status_code": 139
+                },
+                {
+                    "name": "Bin not compatible: this test depends on a relative path execution",
+                    "setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "./tests/notc"
+                    ],
+                    "expected_err": "\\./tests/notc: Exec format error\\. Binary file not executable\\.",
+                    "expect_status_code": 1
+                },
+                {
+                    "name": "exec a directory",
+                    "setup": "",
+                    "stdin": [
+                        "/usr/bin"
+                    ],
+                    "expected_err": "/usr/bin: Permission denied\\.",
+                    "expect_status_code": 1
+                }
+            ]
+        },
+        "02 - path handling - eval": {
+            "traceTypes": [
+                "eval"
+            ],
+            "weight": 2,
+            "output": [
+                {
+                    "name": "PATH 1: Simple exec with PATH='/usr/bin'",
+                    "setup": "export TERM=xterm; PATH='/usr/bin'",
+                    "stdin": [
+                        "id"
+                    ],
+                    "expected": "^$(id)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 2: Exec with PATH='/bin'",
+                    "setup": "export TERM=xterm; PATH='/bin'",
+                    "stdin": [
+                        "id"
+                    ],
+                    "expected": "^$(id)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 3: Exec a bin in a relative subdir",
+                    "setup": "mkdir -p chkt; /bin/cp /bin/date chkt/tst; export TERM=xterm; PATH='/bin'",
+                    "clean": "rm -Rf chkt",
+                    "stdin": [
+                        "chkt/tst --date=@2147483647"
+                    ],
+                    "expected": "^$(chkt/tst --date=@2147483647)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 4: Find the correct bin (scan the custom PATH in order)",
+                    "setup": "export TERM=xterm; /bin/mkdir tmpmoul; /bin/cp /bin/ls tmpmoul/cat; export PATH='/root:/proc/toto:tmpmoul:/bin:/usr/bin'",
+                    "clean": "rm -Rf tmpmoul",
+                    "stdin": [
+                        "cat /etc/resolv.conf"
+                    ],
+                    "expected": "^$(ls /etc/resolv.conf)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "PATH 5: Empty PATH",
+                    "setup": "export TERM=xterm; PATH=''",
+                    "stdin": [
+                        "pwd"
+                    ],
+                    "expected_err": "pwd: Command not found\\.",
+                    "expect_status_code": 1
+                }
+            ]
+        },
+        "03 - setenv and unsetenv - eval": {
+            "traceTypes": [
+                "intermediate"
+            ],
+            "weight": 1,
+            "output": [
+                {
+                    "name": "setenv and unsetenv",
+                    "setup": "env > .lstenv && cat .lstenv | cut -f1 -d= > .lstenv_keys && while read varenv; do unset \"$varenv\"; done < .lstenv_keys && export PATH=/bin:/usr/bin && export _=ls && export LS_COLORS=RID && export MYBG=4 && export LVL=4 && export NOTE=2",
+                    "clean": "while read varenv; do export \"$varenv\" 2>/dev/null || true; done < .lstenv; rm -f .lstenv .lstenv_keys",
+                    "stdin": [
+                        "unsetenv HOSTTYPE",
+                        "unsetenv VENDOR",
+                        "unsetenv OSTYPE",
+                        "unsetenv MACHTYPE",
+                        "unsetenv SHLVL",
+                        "unsetenv PWD",
+                        "unsetenv LOGNAME",
+                        "unsetenv USER",
+                        "unsetenv GROUP",
+                        "unsetenv HOST",
+                        "unsetenv REMOTEHOST",
+                        "unsetenv _",
+                        "unsetenv LS_COLORS",
+                        "unsetenv NLSPATH",
+                        "unsetenv NOTE",
+                        "setenv titi",
+                        "setenv tata coucou",
+                        "env",
+                        "env",
+                        "setenv titi efgh",
+                        "setenv titi plop"
+                    ],
+                    "expected": "(?s)titi=.*tata=coucou.*titi=.*tata=coucou",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "setenv and unsetenv with special characters in key or value",
+                    "setup": "env > .lstenv; while read varenv; do unset $varenv; done < <(cat .lstenv | cut -f1 -d=); export PATH=/bin:/usr/bin; export _=cat; export LS_COLORS=RPD; export MYBG=2; export LVL=8; export NOTE=1",
+                    "clean": "while read varenv; do export \"$varenv\" 2>/dev/null; done  < <(cat .lstenv); rm -f .lstenv",
+                    "stdin": [
+                        "unsetenv HOSTTYPE VENDOR OSTYPE MACHTYPE SHLVL PWD LOGNAME USER GROUP HOST REMOTEHOST _ LS_COLORS NOTE NLSPATH",
+                        "setenv LS Color=16",
+                        "setenv",
+                        "setenv LS OTHER_VALUE",
+                        "setenv"
+                    ],
+                    "expected": "(?s)LS=Color=16.*LS=OTHER_VALUE",
+                    "expect_status_code": 0
+                }
+            ]
+        },
+		"04 - builtin cd - eval": {
+			"traceTypes": [
+				"eval"
+			],
+			"weight": 2,
+			"output": [
+				{
+                    "name": "cd + pwd",
+                    "setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "clean": "./tests/basic_minishell_setup.sh clean",
+                    "stdin": [
+                        "cd folder",
+                        "pwd",
+                        "cd /usr/bin",
+                        "pwd"
+                    ],
+                    "expected": "^$PWD/folder\\n/usr/bin$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "cd-",
+                    "setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+                    "clean": "./tests/basic_minishell_setup.sh clean",
+                    "stdin": [
+                        "cd /tmp",
+                        "cd /usr",
+                        "cd -",
+                        "/bin/pwd",
+                        "cd ..",
+                        "cat etc/hostname"
+                    ],
+                    "expected": "^/tmp\\n$(cat /etc/hostname)$",
+                    "expect_status_code": 0
+                },
+                {
+                    "name": "cd and error messages",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "cd /bin/pwd"
+                    ],
+                    "expected": "",
+                    "expect_status_code": 1
+                }
+            ]
+        },
+		"05 - line formatting (space and tabs) - eval": {
+			"traceTypes": [
+				"eval"
+			],
+			"weight": 2,
+			"output": [
+				{
+                    "name": "space 1: spaces at the middle of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "date     --date=@2147483647"
+                    ],
+                    "expected": "^$(date --date=@2147483647)$",
+                    "expect_status_code": 0
+                },
+				{
+                    "name": "space 2: spaces at the start + middle of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "     date     --date=@2147483647"
+                    ],
+                    "expected": "^$(date --date=@2147483647)$",
+                    "expect_status_code": 0
+				},
+				{
+                    "name": "space 3: spaces at the end of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "date --date=@2147483647     "
+                    ],
+                    "expected": "^$(date --date=@2147483647)$",
+                    "expect_status_code": 0
+				},
+				{
+                    "name": "space 4:  spaces at the start + inside + end of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "    ls     -l     -a    "
+                    ],
+                    "expected": "^$(ls -la)$",
+                    "expect_status_code": 0
+				},
+				{
+                    "name": "tab 1: tab at the middle of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "pwd\t"
+                    ],
+                    "expected": "^$(pwd)$",
+                    "expect_status_code": 0
+				},
+				{
+                    "name": "tab 2: tab at the start of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "\tpwd"
+                    ],
+                    "expected": "^$(pwd)$",
+                    "expect_status_code": 0
+                },
+				{
+                    "name": "tab 3: tab at the start + middle of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "\tdate\t--date=@2147483647"
+                    ],
+                    "expected": "^$(date --date=@2147483647)$",
+                    "expect_status_code": 0
+				},
+				{
+                    "name": "space and tab: mix of spaces and tabs at the start + middle + end of the command line",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "\t\t    ls\t     \t-l    \t\t  \t -ad /bin   \t\t"
+                    ],
+                    "expected": "^$(ls -l -ad /bin)$",
+                    "expect_status_code": 0
+				}
+			]
+		},
+		"06 - error handling - eval": {
+			"traceTypes": [
+				"eval"
+			],
+			"weight": 2,
+			"output": [
+				{
+                    "name": "SegFault without core dump: this test depends on a relative path execution",
+                    "stdin": [
+                        "./tests/segf"
+                    ],
+                    "expected_err": "Segmentation fault",
+                    "expect_status_code": 139
+				},
+				{
+                    "name": "Bin not compatible: this test depends on a relative path execution",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "./tests/notc"
+                    ],
+                    "expected_err": "Exec format error",
+                    "expect_status_code": 1
+				},
+				{
+                    "name": "exec a directory",
+                    "setup": "export TERM=xterm ; PATH='/bin:/usr/bin'",
+                    "stdin": [
+                        "/tmp"
+                    ],
+                    "expected_err": "Permission denied",
+                    "expect_status_code": 1
+				}
+			]
+		},
+		"07 - pipes": {
+			"traceTypes": [
+				"intermediate"
+			],
+			"weight": 3,
+			"output": [
+				{
+					"name": "simple pipe 1: single pipe",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"ls -l /usr | sed s/bin/BUN/g"
+					],
+					"expected": "^$(ls -l /usr | sed s/bin/BUN/g)$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "simple pipe 2: single pipe",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"ls -l /usr | wc -l"
+					],
+					"expected": "^$(ls -l /usr | wc -l)$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "simple pipe 3: single pipe",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"echo toto | cat"
+					],
+					"expected": "^toto$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "pipe with big input",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+					"clean": "./tests/basic_minishell_setup.sh clean",
+					"stdin": [
+						"cat folder/data | grep -n GIL"
+					],
+					"expected": "^2:GILMORE TEST DATA LINE\n3:ANOTHER LINE WITH GIL KEYWORD\n5:GILGAMESH AND MORE GIL REFERENCES$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "Pipe with builtin",
+					"setup": "export PLOP=COUCOU; OLDPATH=$PATH; export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"env | grep PLOP | sed s/PLOP/YEAH/g"
+					],
+					"expected": "^YEAH=COUCOU$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "multipipe",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"ls /dev | cat | tr y Y | grep ttY | cat"
+					],
+					"expected": "^$(ls /dev | cat | tr y Y | grep ttY | cat)$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "pipe and error",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"ls | plop"
+					],
+					"expect_status_code": 1
+				},
+				{
+					"name": "error and pipe",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"plop | ls"
+					],
+					"expect_status_code": 1
+				},
+				{
+					"name": "only a pipe",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"|"
+					],
+					"expect_status_code": 1
+				},
+				{
+					"name": "Multipipe and Error",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"ls -lR /dev | cat | tr y Y | grp ttY | cat | cat | cat"
+					],
+					"expect_status_code": 1
+				}
+			]
+		},
+		"08 - redirections": {
+			"traceTypes": [
+				"intermediate"
+			],
+			"weight": 3,
+			"output": [
+				{
+					"name": "output redirect",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'; ls -l folder > /tmp/fic; touch -t 06012342 /tmp/fic1",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic /tmp/fic2 /tmp/fic1",
+					"stdin": [
+						"ls -l folder > /tmp/fic2",
+						"cat /tmp/fic2",
+						"diff -N /tmp/fic /tmp/fic2"
+					],
+					"expected": "^(?s)total.*subfolder1.*subfolder2.*$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "output double-redirect",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'; ls -l folder > /tmp/fic2; echo diff >> /tmp/fic2; touch -t 06012342 /tmp/fic2; ls -l folder > /tmp/fic",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic /tmp/fic2",
+					"stdin": [
+						"echo diff >> /tmp/fic",
+						"wc -c /tmp/fic",
+						"diff -N /tmp/fic /tmp/fic2"
+					],
+					"expected": "^\\d+ /tmp/fic$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "redirect content of a bin then tries to exec it",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin:.'",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f mycat /tmp/fic",
+					"stdin": [
+						"cat /bin/cat > mycat",
+						"chmod 755 mycat",
+						"./mycat folder/data > /tmp/fic",
+						"wc -c /tmp/fic",
+						"diff -N folder/data /tmp/fic"
+					],
+					"expected": "^\\d+ /tmp/fic$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "builtins output redirection",
+					"setup": "export TERM=xterm; rm -f /tmp/fic; export PATH='/bin:/usr/bin'",
+					"clean": "rm -f /tmp/fic",
+					"stdin": [
+						"env > /tmp/fic",
+						"env >> /tmp/fic",
+						"wc -c /tmp/fic"
+					],
+					"expected": "^\\d+ /tmp/fic$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "input redirection",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin:.'; cat folder/small_data > /tmp/fic; touch -t 06012342 /tmp/fic",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic /tmp/fic2",
+					"stdin": [
+						"dd status=none of=/tmp/fic2 < folder/small_data",
+						"diff -N /tmp/fic /tmp/fic2"
+					],
+					"expected": "^$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "big file input redirect",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin:.'; cat folder/medium_data > /tmp/fic; touch -t 06012342 /tmp/fic",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic /tmp/fic2",
+					"stdin": [
+						"dd status=none of=/tmp/fic2 < folder/medium_data",
+						"diff -N /tmp/fic /tmp/fic2"
+					],
+					"expected": "^$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "Long command line with multiple pipes with input/output redirections",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin:.'",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic /tmp/fic2",
+					"stdin": [
+						"grep GIL < folder/data | tr G T > /tmp/fic ; cat /tmp/fic | sed s/A// > /tmp/fic2 ; cat /tmp/fic2 | tr Z R"
+					],
+					"expected": "^$(grep GIL < folder/data | tr G T | sed s/A// | tr Z R)$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "redirect output on input",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic",
+					"stdin": [
+						"cat folder/data > /tmp/fic",
+						"wc -c /tmp/fic"
+					],
+					"expected": "^\\d+ /tmp/fic$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "empty separator: separators at the start and at the end of the command line",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin:.'",
+					"stdin": [
+						"; ls ; "
+					],
+					"expected": "^$(ls)$",
+					"expect_status_code": 0
+				}
+			]
+		},
+		"09 - separators": {
+			"traceTypes": [
+				"intermediate"
+			],
+			"weight": 2,
+			"output": [
+				{
+					"name": "separator basic: a single separator",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"ls -l; echo foo"
+					],
+					"expected": "^$(ls -l)\\nfoo$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "multiple separators",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+					"clean": "./tests/basic_minishell_setup.sh clean",
+					"stdin": [
+						"ls -l; echo foo ; cat folder/divz.c"
+					],
+					"expected": "(?s)^total.*foo.*#include.*int main.*$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "advanced separator 1 : unique separator with spaces",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+					"clean": "./tests/basic_minishell_setup.sh clean",
+					"stdin": [
+						"cp folder/data /tmp/fic ; ls /tmp/fic"
+					],
+					"expected": "^/tmp/fic$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "advanced separator 2: multiple separators with spaces",
+					"setup": "./tests/basic_minishell_setup.sh setup; export TERM=xterm; PATH='/bin:/usr/bin'",
+					"clean": "./tests/basic_minishell_setup.sh clean; rm -f /tmp/fic",
+					"stdin": [
+						"cp folder/data /tmp/fic ; ls /tmp/fic ; wc -l /tmp/fic"
+					],
+					"expected": "^/tmp/fic\\n$(wc -l /tmp/fic)$",
+					"expect_status_code": 0
+				},
+				{
+					"name": "complex separator: multiple separators with spaces and tabs",
+					"setup": "export TERM=xterm; PATH='/bin:/usr/bin'",
+					"stdin": [
+						"    \t  ls  -l;echo foo  ;  ls\t;\techo bar"
+					],
+					"expected": "^$(ls -l)\\nfoo\\n$(ls)\\nbar$",
+					"expect_status_code": 0
+				}
+			]
+		}
+    }
+}
