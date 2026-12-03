@@ -1,0 +1,41 @@
+# Secrets / local configuration
+.env
+*.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# C / C++ build artifacts
+*.o
+*.a
+*.so
+*.gcno
+*.gcda
+*.gcov
+vgcore.*
+a.out
+02-criterion-c-2023/criterion
+02-criterion-c-2023/tmp/criterion_compiled_sources
+03-cpptester-2023/CppTester
+03-cpptester-2023/cpptester
+
+# Rust
+target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Test runner outputs
+trace-pedago.txt
+log.txt
+01-jankun-platform-2022/jankun/testSrc/defaultProject/res.zip
